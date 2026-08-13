@@ -43,7 +43,7 @@ source("predict_functions.R")
 
 # Human-readable labels for each surgical sequence
 model_labels <- c(
-  XCHG = "Colon-first",
+  XCHG = "Bowel-first",
   XGHC = "Liver-first"
 )
 
@@ -155,7 +155,7 @@ ui <- fluidPage(
   # ── App header ──────────────────────────────────────────────────────────────
   div(class = "app-header",
     div(class = "app-title-main",
-        "Colorectal Cancer Liver Metastasis Simultaneous Resection"),
+        "Simultaneous Resection for Colorectal Liver Metastases"),
     div(class = "app-title-sub",
         "Surgical Sequence Recommendation System")
   ),
@@ -211,8 +211,7 @@ ui <- fluidPage(
                   selected = D$Sex),
       selectInput("Comorbidity",
                   label = tags$span(class = "input-label", "Comorbidity"),
-                  choices = c("None (0)" = "0", "Mild (1)" = "1",
-                              "Moderate / Severe (2)" = "2"),
+                  choices = c("None (0)" = "0", "Yes (1)" = "1"),
                   selected = D$Comorbidity),
       selectInput("ASA",
                   label = tags$span(class = "input-label", "ASA physical status"),
@@ -264,13 +263,13 @@ ui <- fluidPage(
                                     "Major liver resection (\u22653 segments)"),
                   choices = YN, selected = D$Major.liver.resection),
       selectInput("RFA",
-                  label = tags$span(class = "input-label", "Radiofrequency ablation"),
+                  label = tags$span(class = "input-label", "Radiofrequency ablation in operation"),
                   choices = YN, selected = D$RFA),
       selectInput("Alllapo",
                   label = tags$span(class = "input-label", "All-laparoscopic approach"),
                   choices = YN, selected = D$Alllapo),
       selectInput("Bilor",
-                  label = tags$span(class = "input-label", "Biliary reconstruction"),
+                  label = tags$span(class = "input-label", "Biliary liver distribution"),
                   choices = YN, selected = D$Bilor),
       selectInput("Transfusion",
                   label = tags$span(class = "input-label", "Periop blood transfusion"),
@@ -290,11 +289,11 @@ ui <- fluidPage(
             numericInput("w_cci", NULL, value = W_DEFAULT["cci_binary"],
                          min = 0, max = 100, step = 0.01)),
         div(class = "weight-item",
-            tags$span(class = "input-label", "PFS (RMST\u00a012m)"),
+            tags$span(class = "input-label", "PFS"),
             numericInput("w_pfs", NULL, value = W_DEFAULT["pfs_12m"],
                          min = 0, max = 100, step = 0.01)),
         div(class = "weight-item",
-            tags$span(class = "input-label", "OS (RMST\u00a036m)"),
+            tags$span(class = "input-label", "OS"),
             numericInput("w_os",  NULL, value = W_DEFAULT["os_36m"],
                          min = 0, max = 100, step = 0.01))
       ),
