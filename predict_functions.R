@@ -284,7 +284,7 @@ compute_weighted_score <- function(
   score_for <- function(m) {
     mc  <- get_val(risk_table, "Major Complication", m, "Probability")
     cci <- get_val(risk_table, "CCI Binary",         m, "Probability")
-    pfs <- get_val(rmst_table, "PFS",                m, "RMST_12m")
+    pfs <- get_val(rmst_table, "PFS",                m, "RMST_36m")
     os  <- get_val(rmst_table, "OS",                 m, "RMST_36m")
     w[["major_comp"]]  * (-mc)         +
     w[["cci_binary"]]  * (-cci)        +
