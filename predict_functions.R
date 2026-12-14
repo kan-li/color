@@ -255,7 +255,7 @@ compute_patient_rmst <- function(model, patient_df, taus = LANDMARK_TIMES) {
 # Score formula (per model):
 #   score = w_mc  * (- major_comp_prob)
 #         + w_cci * (- cci_binary_prob)
-#         + w_pfs * (pfs_rmst_12m / 12)
+#         + w_pfs * (pfs_rmst_36m / 36)
 #         + w_os  * (os_rmst_36m  / 36)
 #
 # Binary terms are entered as negative probabilities (lower risk → higher score).
@@ -288,7 +288,7 @@ compute_weighted_score <- function(
     os  <- get_val(rmst_table, "OS",                 m, "RMST_36m")
     w[["major_comp"]]  * (-mc)         +
     w[["cci_binary"]]  * (-cci)        +
-    w[["pfs_12m"]]     * (pfs / 12)   +
+    w[["pfs_36m"]]     * (pfs / 36)   +
     w[["os_36m"]]      * (os  / 36)
   }
 
