@@ -56,7 +56,7 @@ FACTOR_VARS <- c(
 NUMERIC_VARS   <- setdiff(PRED_VARS, FACTOR_VARS)
 LANDMARK_TIMES <- c(12, 36, 60)  # months
 
-WEIGHTS <- c(major_comp = 0.58, cci_binary = 0.08, pfs_12m = 0.12, os_36m = 0.22)
+WEIGHTS <- c(major_comp = 0.58, cci_binary = 0.08, pfs_36m = 0.12, os_36m = 0.22)
 
 # Default RF parameters used in efficient mode
 DEFAULT_RF_PARAMS <- list(
@@ -259,13 +259,12 @@ compute_patient_rmst <- function(model, patient_df, taus = LANDMARK_TIMES) {
 #         + w_os  * (os_rmst_36m  / 36)
 #
 # Binary terms are entered as negative probabilities (lower risk → higher score).
-# RMST terms are normalised by their ceiling (12 m and 36 m).
-# With default weights of 1 the composite score lies roughly in (-2, 2).
+# Both RMST terms are normalised by dividing by 36 months.
 #
 # @param risk_table  data.frame from predict_patient()$risk_table
 # @param rmst_table  data.frame from predict_patient()$rmst_table
 # @param weights     Named numeric vector; names: major_comp,
-#                    cci_binary, pfs_12m, os_36m
+#                    cci_binary, pfs_36m, os_36m
 # @return data.frame(Model, Score_XCHG or Score, Recommended)
 # ============================================================
 
@@ -301,7 +300,7 @@ compute_weighted_score <- function(
     Model            = c("XCHG", "XGHC"),
     Weighted_Score   = c(s_xchg, s_xghc),
     Weights_Used     = paste0("mc=", w["major_comp"], " cci=", w["cci_binary"],
-                              " pfs12m=", w["pfs_12m"], " os36m=", w["os_36m"]),
+                              " pfs36m=", w["pfs_36m"], " os36m=", w["os_36m"]),
     Recommended      = c(recommended == "XCHG", recommended == "XGHC"),
     stringsAsFactors = FALSE
   )
@@ -408,12 +407,11 @@ predict_patient <- function(models, patient_df,
     stringsAsFactors = FALSE
   )
 
-  # Per-endpoint preferred sequence (higher RMST = better for survival)
+  # Per-endpoint preferred sequence (higher 36-month RMST is better)
   rmst_table$Preferred_Seq <- NA_character_
   for (ep in c("PFS", "OS")) {
-    ref <- if (ep == "PFS") "RMST_12m" else "RMST_36m"
-    xr  <- rmst_table[[ref]][rmst_table$Endpoint == ep & rmst_table$Model == "XCHG"]
-    gr  <- rmst_table[[ref]][rmst_table$Endpoint == ep & rmst_table$Model == "XGHC"]
+    xr  <- rmst_table$RMST_36m[rmst_table$Endpoint == ep & rmst_table$Model == "XCHG"]
+    gr  <- rmst_table$RMST_36m[rmst_table$Endpoint == ep & rmst_table$Model == "XGHC"]
     ps  <- if (is.na(xr) | is.na(gr)) NA_character_ else if (xr > gr) "XCHG" else if (gr > xr) "XGHC" else NA_character_
     rmst_table$Preferred_Seq[rmst_table$Endpoint == ep] <- ps
   }
@@ -636,9 +634,8 @@ predict_patient_efficient <- function(
   )
   rmst_table$Preferred_Seq <- NA_character_
   for (ep in c("PFS", "OS")) {
-    ref <- if (ep == "PFS") "RMST_12m" else "RMST_36m"
-    xr  <- rmst_table[[ref]][rmst_table$Endpoint == ep & rmst_table$Model == "XCHG"]
-    gr  <- rmst_table[[ref]][rmst_table$Endpoint == ep & rmst_table$Model == "XGHC"]
+    xr  <- rmst_table$RMST_36m[rmst_table$Endpoint == ep & rmst_table$Model == "XCHG"]
+    gr  <- rmst_table$RMST_36m[rmst_table$Endpoint == ep & rmst_table$Model == "XGHC"]
     ps  <- if (is.na(xr)|is.na(gr)) NA_character_ else if (xr > gr) "XCHG" else if (gr > xr) "XGHC" else NA_character_
     rmst_table$Preferred_Seq[rmst_table$Endpoint == ep] <- ps
   }
