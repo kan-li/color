@@ -2386,7 +2386,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "9ef71e564d7bb106f59c3a980b797dbe"
+      "checksum": "b551c5596a616c5a6b14bc2887d59964"
     },
     "data/clean_data_xchg.rdata": {
       "checksum": "5d5a68205e5f4eb959c28ac9c2922ca3"
@@ -2419,7 +2419,7 @@
       "checksum": "52366715cb2b857e0cbae2e08af53287"
     },
     "predict_functions.R": {
-      "checksum": "37d43f6432e57b582966e4926a1936f7"
+      "checksum": "95fa5b09bb83e6e61b9a7ad6b696fb81"
     },
     "www/style.css": {
       "checksum": "4e94a2f36ecb9f5ad4797996d65a8963"

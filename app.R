@@ -512,7 +512,7 @@ server <- function(input, output, session) {
       "OS RMST 12m"       = sprintf("%.1f", pt$OS_RMST_12m),
       "OS RMST 36m"       = sprintf("%.1f", pt$OS_RMST_36m),
       "OS RMST 60m"       = sprintf("%.1f", pt$OS_RMST_60m),
-      "Weighted Score"    = sprintf("%.4f", pt$Weighted_Score),
+      "Weighted Score"    = sprintf("%.3f", pt$Weighted_Score),
       check.names  = FALSE,
       stringsAsFactors = FALSE
     )
@@ -549,10 +549,14 @@ server <- function(input, output, session) {
   output$weights_note <- renderUI({
     req(result_store())
     nw <- weights_used()
-    HTML(sprintf(
-      "Weights used: Major Comp\u00a0=\u00a0<b>%.2f</b>, CCI\u00a0=\u00a0<b>%.2f</b>, PFS\u00a0=\u00a0<b>%.2f</b>, OS\u00a0=\u00a0<b>%.2f</b>.",
-      nw["major_comp"], nw["cci_binary"], nw["pfs_36m"], nw["os_36m"]
-    ))
+    tagList(
+      HTML(sprintf(
+        "Weights used: Major Comp\u00a0=\u00a0<b>%.2f</b>, CCI\u00a0=\u00a0<b>%.2f</b>, PFS\u00a0=\u00a0<b>%.2f</b>, OS\u00a0=\u00a0<b>%.2f</b>.",
+        nw["major_comp"], nw["cci_binary"], nw["pfs_36m"], nw["os_36m"]
+      )),
+      tags$br(),
+      "The displayed values are point estimates, and small score differences should not be interpreted as a clear preference for either sequence."
+    )
   })
 
   # ── Survival curves ─────────────────────────────────────────────────────────
