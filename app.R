@@ -108,6 +108,14 @@ if (STORAGE_MODE == "local") {
 
 if (!is.null(ready_msg)) message("[ERROR] ", ready_msg)
 
+# Fixed prediction inputs for every patient in both modes.
+FIXED_PREDICTORS <- list(
+  Blood.loss = 250,                       # mL
+  Operation.time = 210,                   # minutes
+  Transfusion = "0",                       # No
+  Postoperative.chemotherapy = "1"        # Yes
+)
+
 # ── Default predictor values (from patient_input.R representative case) ───────
 D <- list(
   # Numeric
@@ -116,8 +124,6 @@ D <- list(
   Liver.number   = 2,
   Liver.size     = 3.5,
   CEA            = 8.4,
-  Blood.loss     = 250,
-  Operation.time = 210,
   # Factor (stored as character; converted before prediction)
   Comorbidity                = "1",
   ASA                        = "2",
@@ -134,9 +140,7 @@ D <- list(
   T.stage                    = "3",
   N.stage                    = "2",
   Extra.metastases           = "0",
-  Postoperative.chemotherapy = "1",
-  Major.liver.resection      = "0",
-  Transfusion                = "0"
+  Major.liver.resection      = "0"
 )
 
 YN <- c("No" = "0", "Yes" = "1")
@@ -190,12 +194,6 @@ ui <- fluidPage(
       numericInput("CEA",
                    label = tags$span(class = "input-label", "Pre-op CEA (ng/mL)"),
                    value = D$CEA, min = 0.1, max = 5000, step = 0.1),
-      numericInput("Blood.loss",
-                   label = tags$span(class = "input-label", "Intraop blood loss (mL)"),
-                   value = D$Blood.loss, min = 0, max = 10000, step = 10),
-      numericInput("Operation.time",
-                   label = tags$span(class = "input-label", "Operation duration (min)"),
-                   value = D$Operation.time, min = 30, max = 720, step = 5),
 
       # ── Categorical variables ─────────────────────────────────────────────
       div(class = "section-label", "Categorical Variables"),
@@ -246,9 +244,6 @@ ui <- fluidPage(
       selectInput("NAC",
                   label = tags$span(class = "input-label", "Neoadjuvant chemotherapy"),
                   choices = YN, selected = D$NAC),
-      selectInput("Postoperative.chemotherapy",
-                  label = tags$span(class = "input-label", "Adjuvant chemotherapy planned"),
-                  choices = YN, selected = D$Postoperative.chemotherapy),
       selectInput("R0",
                   label = tags$span(class = "input-label", "Hepatic resection margin"),
                   choices = c("R1 / R2 (positive)" = "0", "R0 (clear margin)" = "1"),
@@ -266,9 +261,6 @@ ui <- fluidPage(
       selectInput("Bilor",
                   label = tags$span(class = "input-label", "Biliary liver distribution"),
                   choices = YN, selected = D$Bilor),
-      selectInput("Transfusion",
-                  label = tags$span(class = "input-label", "Periop blood transfusion"),
-                  choices = YN, selected = D$Transfusion),
 
       # ── Composite score weights ───────────────────────────────────────────
       div(class = "section-label", "Composite Score Weights"),
@@ -327,7 +319,7 @@ ui <- fluidPage(
 # ── Server ────────────────────────────────────────────────────────────────────
 server <- function(input, output, session) {
 
-  # ── Build patient data.frame from UI inputs ─────────────────────────────────
+  # ── Build patient data.frame from UI inputs and fixed predictors ────────────
   build_patient_df <- function() {
     data.frame(
       Age              = as.numeric(input$Age),
@@ -335,8 +327,8 @@ server <- function(input, output, session) {
       Liver.number     = as.numeric(input$Liver.number),
       Liver.size       = as.numeric(input$Liver.size),
       CEA              = as.numeric(input$CEA),
-      Blood.loss       = as.numeric(input$Blood.loss),
-      Operation.time   = as.numeric(input$Operation.time),
+      Blood.loss       = FIXED_PREDICTORS$Blood.loss,
+      Operation.time   = FIXED_PREDICTORS$Operation.time,
       Comorbidity      = factor(input$Comorbidity,  levels = c("0","1","2")),
       ASA              = factor(input$ASA,           levels = c("1","2","3","4")),
       Sex              = factor(input$Sex,            levels = c("1","2")),
@@ -353,11 +345,11 @@ server <- function(input, output, session) {
       N.stage          = factor(input$N.stage,        levels = c("0","1","2")),
       Extra.metastases = factor(input$Extra.metastases,
                                 levels = c("0","1")),
-      Postoperative.chemotherapy = factor(input$Postoperative.chemotherapy,
+      Postoperative.chemotherapy = factor(FIXED_PREDICTORS$Postoperative.chemotherapy,
                                           levels = c("0","1")),
       Major.liver.resection      = factor(input$Major.liver.resection,
                                           levels = c("0","1")),
-      Transfusion                = factor(input$Transfusion, levels = c("0","1")),
+      Transfusion                = factor(FIXED_PREDICTORS$Transfusion, levels = c("0","1")),
       stringsAsFactors = FALSE
     )
   }
@@ -580,8 +572,6 @@ server <- function(input, output, session) {
     updateNumericInput(session, "Liver.number",               value = D$Liver.number)
     updateNumericInput(session, "Liver.size",                 value = D$Liver.size)
     updateNumericInput(session, "CEA",                        value = D$CEA)
-    updateNumericInput(session, "Blood.loss",                 value = D$Blood.loss)
-    updateNumericInput(session, "Operation.time",             value = D$Operation.time)
     updateSelectInput(session,  "Sex",                        selected = D$Sex)
     updateSelectInput(session,  "Comorbidity",                selected = D$Comorbidity)
     updateSelectInput(session,  "ASA",                        selected = D$ASA)
@@ -593,13 +583,11 @@ server <- function(input, output, session) {
     updateSelectInput(session,  "KRAS",                       selected = D$KRAS)
     updateSelectInput(session,  "Extra.metastases",           selected = D$Extra.metastases)
     updateSelectInput(session,  "NAC",                        selected = D$NAC)
-    updateSelectInput(session,  "Postoperative.chemotherapy", selected = D$Postoperative.chemotherapy)
     updateSelectInput(session,  "R0",                         selected = D$R0)
     updateSelectInput(session,  "Major.liver.resection",      selected = D$Major.liver.resection)
     updateSelectInput(session,  "RFA",                        selected = D$RFA)
     updateSelectInput(session,  "Alllapo",                    selected = D$Alllapo)
     updateSelectInput(session,  "Bilor",                      selected = D$Bilor)
-    updateSelectInput(session,  "Transfusion",                selected = D$Transfusion)
     updateNumericInput(session, "w_mc",  value = W_DEFAULT["major_comp"])
     updateNumericInput(session, "w_cci", value = W_DEFAULT["cci_binary"])
     updateNumericInput(session, "w_pfs", value = W_DEFAULT["pfs_36m"])
